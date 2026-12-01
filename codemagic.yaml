@@ -15,7 +15,7 @@ workflows:
 
       - name: Build APK
         script: |
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon -PallowDebugSignedRelease=true assembleDebug
 
     artifacts:
       - "**/build/outputs/apk/**/*.apk"
