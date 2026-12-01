@@ -1,0 +1,44 @@
+# Build APK
+
+Builds and signs an installable APK from the app. Tap ⋮ on an app card, then **Build APK**.
+
+## The build dialog
+
+- **Browser engine** — System WebView or GeckoView (GeckoView downloads on first use).
+- **Resource encryption** — PBKDF2 + AES-256-GCM for packaged config/HTML/media/BGM, with an optional custom password. Enabling it activates runtime hardening (anti-debug, anti-Frida, DEX-tamper) and always forces a full rebuild. An encrypted HTML site stays ciphertext in the APK and is decrypted in memory for each request, so the plaintext site folder is not kept.
+- **Isolation** — per-app isolation of storage, WebRTC, Canvas, Audio, WebGL, fonts, headers, and IP. Generated fingerprints identify as a phone (Android Chrome, Edge, Firefox, Samsung Internet, or iPhone Safari), and the request User-Agent matches the client hints. A saved desktop fingerprint is replaced on the next launch. A custom User-Agent, desktop mode, and a desktop kernel flavor stay as you set them.
+- **Background run** — keep the app's service alive in the background.
+- **Notifications** — scheduled/persistent notifications, URL-polling foreground service, deep links.
+- **Force full rebuild** — skip incremental caching.
+- **Version code** — bumps to the next installable version code when the package is already installed with a higher one. Turn off **Auto-bump version** in the editor's APK export config to pin the configured version.
+
+A **preflight check** runs first and reports blocking errors. After a successful build the summary offers [Export source](/guide/app-actions/export-apk), and you can jump to [AAB export](/guide/more-features/google-play).
+
+When this package is already installed, **Launch** sits between AAB and the main build/install button, and the header card opens the same package. The action appears again when you return from the system installer. A package with no launcher icon shows a toast instead of doing nothing.
+
+## What happens
+
+**Android TV compatibility** adds a TV launcher entry and banner to the same APK. Phones and tablets keep the regular launcher, browser engine, orientation and touch settings. On Android TV, web pages open fullscreen in landscape using System WebView and JavaScript. Use the D-pad to move the cursor and press Center to click. The cursor is bundled with the APK.
+
+In a Multi-Site app that uses tabs or a drawer, hold and release Center while viewing a page to open the site list. Use the D-pad to select a site. Press Back to close the cursor settings before navigating away from the page.
+
+On TV the app disables pull-to-refresh, the floating window, the touch toolbar, the floating Back button and the long-press menu. The remote Back button still works. GeckoView's ECH setting applies only on devices using GeckoView. Ad blocking, host mappings, scripts and other plugins keep their configured settings. The compatibility option is available for web-based projects. Native image, video and gallery projects use their own players.
+
+WebToApp patches the shell template, embeds your config and content, prunes unused permissions, and signs the result (V1/V2/V3).
+
+## Incremental rebuilds
+
+| Mode | When |
+| --- | --- |
+| `FULL` | Template or identity changed; always for encrypted builds |
+| `CONTENT_OVERLAY` | Only app content changed |
+| `REUSE_UNSIGNED` | Re-sign a previously built unsigned APK |
+
+Cache keys are content hashes, never timestamps. Never feed a signed/renamed APK back as a template.
+
+## Signing
+
+- **Keystore** — create/import/manage keys (PKCS12/PFX/JKS/BKS).
+- **Schemes** — V1/V2/V3 independently controlled, with legacy auto-fallback and a custom V1 signer filename.
+
+Outputs land in the [File Manager](/guide/more-features/file-manager).

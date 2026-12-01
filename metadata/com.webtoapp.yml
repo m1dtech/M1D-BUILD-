@@ -1,0 +1,59 @@
+Categories:
+  - Development
+  - Internet
+License: Unlicense
+AuthorName: shiaho
+WebSite: https://shiaho777.github.io/web-to-app/
+SourceCode: https://github.com/shiaho777/web-to-app
+IssueTracker: https://github.com/shiaho777/web-to-app/issues
+Changelog: https://github.com/shiaho777/web-to-app/releases
+
+AutoName: WebToApp
+
+RepoType: git
+Repo: https://github.com/shiaho777/web-to-app.git
+
+Builds:
+  - versionName: "2.9.7"
+    versionCode: 91
+    commit: v2.9.7
+    subdir: app
+    gradle:
+      - standard
+    gradleprops:
+      - fdroid=true
+    ndk: 28.2.13676358
+    rm:
+      - app/src/google
+      - examples
+      - gradle/geckoview-repository.settings.gradle.kts
+      - sample-bundles
+    prebuild: |-
+      python3 -c '
+      from pathlib import Path
+
+      markers = (
+          "com.google.firebase:",
+          "androidx.credentials:credentials-play-services-auth:",
+          "com.google.android.libraries.identity.googleid:",
+      )
+      for path in (Path("build.gradle.kts"), Path("../shell/build.gradle.kts")):
+          lines = path.read_text().splitlines(keepends=True)
+          path.write_text("".join(line for line in lines if not any(marker in line for marker in markers)))
+      '
+
+MaintainerNotes: |-
+  One source tree. -Pfdroid=true uses Android System WebView, bundles the
+  Cronet native library, omits the proprietary Google SDKs and leaves the APK
+  unsigned. The preparation step strips the inactive Google dependency entries
+  before scanning the source. The root sample archives and development examples
+  are outside the APK build inputs.
+  UpdateCheckData is pinned to app/build.gradle.kts because that is the
+  released host version. The shell template version is kept in sync with it
+  by ReleaseVersionParityTest, so either file would report the same release.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: app/build.gradle.kts|versionCode = (\d+)|.|versionName = "([^"]+)"
+CurrentVersion: "2.9.7"
+CurrentVersionCode: 91

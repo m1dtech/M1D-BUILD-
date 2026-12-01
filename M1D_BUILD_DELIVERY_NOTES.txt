@@ -1,0 +1,8 @@
+M1D Build - delivery notes
+
+Display name: M1D Build
+Android applicationId: com.moha (standard and gplay build flavors)
+Android namespace: com.webtoapp (kept intentionally to preserve existing Kotlin/R references)
+
+Build with the project's required JDK, Android SDK, NDK, CMake and Gradle versions.
+APK compilation and device installation were not verified as part of this source handoff.
